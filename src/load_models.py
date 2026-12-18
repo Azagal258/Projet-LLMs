@@ -68,7 +68,7 @@ def load_model(
     model = AutoModel.from_pretrained(
         model_id,
         output_hidden_states=True,
-        dtype=torch.float32,
+        torch_dtype=torch.float32,
     )
 
     model.to(selected_device)
