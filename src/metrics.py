@@ -1,5 +1,3 @@
-"""Métriques sur les plongements (Fosse et al., TALN 2022)."""
-
 import numpy as np
 
 
@@ -36,7 +34,7 @@ def entropie(p):
 
 
 def rang_effectif(W):
-    """Rang effectif (Roy & Vetterli, 2007) : exp(H(p)).
+    """Rang effectif : exp(H(p)).
 
     W : matrice (nombre de tokens, d) des plongements d'une couche.
     Le résultat est compris entre 1 et min(nombre de tokens, d).

@@ -1,0 +1,8 @@
+models:
+    camembert_base: "almanach/camembert-base"
+    camembert_large: "almanach/camembert-large"
+    flaubert_base: "flaubert/flaubert_base_cased"
+    flaubert_large: "flaubert/flaubert_large_cased"
+
+runtime:
+    device: "auto"  # auto, cuda, cpu
