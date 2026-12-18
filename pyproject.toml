@@ -1,0 +1,11 @@
+[project]
+name = "projet-llms"
+version = "0.1.0"
+description = "Le projet de l'article"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "sacremoses>=0.2.0",
+    "torch>=2.16.0",
+    "transformers==4.48.2",
+]
