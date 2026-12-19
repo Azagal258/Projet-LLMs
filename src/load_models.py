@@ -16,10 +16,12 @@ def get_device(device: str = "auto") -> torch.device:
 
     Parameters
     ----------
-        device: "auto", "cuda" ou "cpu".
+    device: str
+        "auto", "cuda" ou "cpu".
 
     Returns
     -------
+    selected_device: torch.device
         Le périphérique PyTorch sélectionné.
 
     Raises
@@ -59,7 +61,7 @@ def load_model(
 
     Returns
     -------
-    Un tuple avec tokenizer et model.
+        Un tuple avec tokenizer et model.
     """
     selected_device = get_device(device)
 

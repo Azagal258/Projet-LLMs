@@ -9,6 +9,19 @@ L'indice 0 correspond à l'état initial des embeddings.
 Les indices 1 à L correspondent aux sorties des couches Transformer.
 """
 
+# T : Ce module est vibe-codé, je comprends ce qu'il fait et comment il le fait
+# mais je suis incapable de le reproduire par moi-même.
+# Le cahier des charges donné à ChatGPT pour l'écriture du module est strict sur
+# les méthodes, le typage et la documentation et correspond plus ou moins à ce que
+# je ferais avec plus de temps pour lire la doc en détail.
+#
+# Le module :
+# - Tokenise les phrases.
+# - Fait l'inférence sur ces-dernières.
+# - Enlève le padding et les ponctuations (pour le pas biaiser les stats).
+# - Agrège les token en unité lexicales (sans les unité lexicales)
+# - Exporte les unités et les subtokens en .pt, puis les métadonnées
+
 import json
 import re
 import unicodedata
@@ -58,7 +71,7 @@ def _get_flaubert_word_groups(
         if not unit:
             continue
 
-        pieces = tokenizer.tokenize(unit, bypass_tokenizer=True)
+        pieces = tokenizer._tokenize(unit, bypass_tokenizer=True)
         unit_ids = tokenizer.convert_tokens_to_ids(pieces)
 
         if isinstance(unit_ids, int):
