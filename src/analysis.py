@@ -62,7 +62,9 @@ def load_data_shard(batchfile_dir: Path) -> ShardData:
 
     shard_paths = sorted(batchfile_dir.glob("*.pt"))
 
-    # TODO : faire le truc pour si y'a rien ça plante
+    if not shard_paths:
+        raise FileNotFoundError(f"Aucun batchfile trouvé dans {batchfile_dir}")
+
     if not shard_paths:
         print("Y'a pas de fichiers dans le path, coupe tout!")
         raise FileNotFoundError
@@ -79,19 +81,38 @@ def load_data_shard(batchfile_dir: Path) -> ShardData:
             for layer, sentence_embeddings in shard_data[representation].items():
                 layer = int(layer)  # just in case
 
-                # TODO : si les len() sont pas les même
-                # En théorie ça servira pas... mais je parie pas ma note dessus
+                if len(sentence_embeddings) != len(sentences_indices):
+                    raise ValueError(
+                        f"{shard_path}: nombre de phrases inégal "
+                        f"pour {representation}, couche {layer}."
+                    )
 
                 for sentence_index, embedding in zip(
                     sentences_indices, sentence_embeddings
                 ):
-                    # TODO : test ligne deux fois
+                    sentence_index = int(sentence_index)
+
+                    if sentence_index in data[representation][layer]:
+                        raise ValueError(
+                            f"Phrase {sentence_index} présente deux fois "
+                            f"dans {representation}, couche {layer}"
+                        )
 
                     out_array = np.array(embedding, dtype=np.float64)
 
-                    # TODO : la dimension doit être de deux
-                    # TODO : si pas de plongement
-                    # TODO : si malformé (semble infini)
+                    if out_array.ndim != 2:
+                        raise ValueError(
+                            f"Phrase {sentence_index} : matrice de dimension"
+                            f" {out_array.ndim}, attendu 2"
+                        )
+
+                    if out_array.shape[0] == 0:
+                        raise ValueError(f"Phrase {sentence_index} : Aucun plongements")
+
+                    if not np.all(np.isfinite(out_array)):
+                        raise ValueError(
+                            f"Phrase {sentence_index} : Valeurs non finies"
+                        )
 
                     data[representation][layer][sentence_index] = out_array
 
@@ -103,20 +124,28 @@ def load_data_shard(batchfile_dir: Path) -> ShardData:
 
 def create_embedding_matrix(sentence_embeddings: list[Tensor]) -> np.ndarray:
     """Concatène vericalement les embeddings de plusieurs phrases. Utilisé pour le rang effectif"""
-    # TODO : handle empty sentence_embeddings
-    # TODO : fail if more than one dimension
+    if not sentence_embeddings:
+        raise ValueError("Impossible de construire une matrice vide")
+
+    dimension = {embedding.shape[1] for embedding in sentence_embeddings}
+
+    if len(dimension) != 1:
+        raise ValueError("Dimensions des plongements divergentes")
+
     return np.concatenate(sentence_embeddings, axis=0)
 
 
 def calculate_variance(sentence_embeddings: list[Tensor]) -> float:
     """Calcule"""
 
-    # handle empty
+    if not sentence_embeddings:
+        raise ValueError("Aucune phrase à analyser")
 
     variances = []
 
     for embedding in sentence_embeddings:
-        # TODO : s'il manque 2 vecteurs
+        if embedding.shape[0] < 2:
+            raise ValueError("Une phrase contient moins de deux vecteurs-token")
 
         variance = np.var(embedding, axis=0, ddof=0).mean()
         variances.append(float(variance))
@@ -148,7 +177,8 @@ def cosine_analysis(
 
     indices = sorted(sentence_embeddings)
 
-    # must be 2 in len
+    if len(indices) < 2:
+        raise ValueError("Deux phrases sont requises au minimum")
 
     if centered:
         matrix = create_embedding_matrix(
@@ -287,7 +317,8 @@ def save_results(
 ) -> None:
     """Sauvegarde les résultats sous forme de CSV."""
 
-    # TODO : les erreurs, flemme là...
+    if not results:
+        raise ValueError("Aucun résultats à sauvegarder")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
