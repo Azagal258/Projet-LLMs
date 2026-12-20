@@ -2,15 +2,15 @@ import csv
 from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, TypedDict, cast
 
 import numpy as np  # idem
 import torch
-from torch._prims_common import Tensor  # va en avoir besoin
+from torch._prims_common import Tensor
 
 from src.metrics import *  # temporaire
 
-SUB_CORPUSES: tuple[str, ...] = ("short", "medium", "long")
+SUB_CORPUSES = ("short", "medium", "long")
 # region typing
 Representation = Literal["subtoken", "word"]
 REPRESENTATIONS: list[Representation] = ["subtoken", "word"]
@@ -25,10 +25,41 @@ class ShardPayload(TypedDict):
     word: LayerEmbedding
 
 
+Metric = Literal[
+    "effective_rank",
+    "effective_rank_normalized",
+    "variance",
+    "cosine",
+]
+
+SubcorpusPopulation = Literal["short", "medium", "long", "global"]
+
+PopulationPair = Literal[
+    "short-short",
+    "short-medium",
+    "short-long",
+    "medium-medium",
+    "medium-long",
+    "long-long",
+]
+
+Population = SubcorpusPopulation | PopulationPair
+
+
+class ResultUnit(TypedDict):
+    model: str
+    layer: int
+    representation: Representation
+    metric: Metric
+    population: SubcorpusPopulation | PopulationPair
+    centered: bool
+    value: float
+
+
 # endregion
 
 
-def get_sentences_subcorpus_group(corpus_path: Path) -> dict[int, str]:
+def get_sentences_subcorpus_group(corpus_path: Path) -> dict[int, SubcorpusPopulation]:
     """Associe la phrase au bon groupe de sous-corpus"""
 
     section = {}
@@ -169,11 +200,25 @@ def calculate_effective_rank(
     return effective_rank, effective_rank / dimension
 
 
+def _get_population_pair(
+    groupement_a: SubcorpusPopulation, groupement_b: SubcorpusPopulation
+) -> PopulationPair:
+    return cast(
+        PopulationPair,
+        "-".join(
+            sorted(
+                (groupement_a, groupement_b),
+                key=SUB_CORPUSES.index,
+            )
+        ),
+    )
+
+
 def cosine_analysis(
     sentence_embeddings: dict[int, Tensor],
-    subcorpus_groups: dict[int, str],
+    subcorpus_groups: dict[int, SubcorpusPopulation],
     centered: bool = False,
-) -> dict[str, float]:
+) -> dict[Population, float]:
 
     indices = sorted(sentence_embeddings)
 
@@ -193,19 +238,14 @@ def cosine_analysis(
     else:
         embeddings = sentence_embeddings
 
-    groups = defaultdict(list)
+    groups: dict[Population, list[float]] = defaultdict(list)
 
     # "For all possibles pairs in this godforsaken thing"
     for index_a, index_b in combinations(indices, 2):
         groupement_a = subcorpus_groups[index_a]
         groupement_b = subcorpus_groups[index_b]
 
-        category = "-".join(
-            sorted(
-                (groupement_a, groupement_b),
-                key=SUB_CORPUSES.index,
-            )
-        )
+        category = _get_population_pair(groupement_a, groupement_b)
 
         similarity = similarite_cosinus_inter_phrases(
             embeddings[index_a],
@@ -214,7 +254,9 @@ def cosine_analysis(
 
         groups[category].append(similarity)
 
-    results = {category: float(np.mean(scores)) for category, scores in groups.items()}
+    results: dict[Population, float] = {
+        category: float(np.mean(scores)) for category, scores in groups.items()
+    }
 
     results["global"] = float(
         np.mean([score for scores in groups.values() for score in scores])
@@ -225,17 +267,34 @@ def cosine_analysis(
 
 def analyze_model(
     model_name: str, shard_dir: Path, corpus_path: Path
-) -> list[dict[str, Any]]:
+) -> list[ResultUnit]:
     """Exécute toutes les analyse, par modèle."""
 
     sentence_groups = get_sentences_subcorpus_group(corpus_path)
     data = load_data_shard(shard_dir)
 
-    results = []
+    results: list[ResultUnit] = []
+    first_pass = True
 
     for representation in REPRESENTATIONS:
         for layer, sentence_map in sorted(data[representation].items()):
             sorted_sen_map = sorted(sentence_map)
+
+            if first_pass:
+                print("\nSTATS CORPUS")
+
+                for subcorp in ("short", "medium", "long"):
+                    indices = [
+                        index
+                        for index in sentence_map
+                        if sentence_groups.get(index) == subcorp
+                    ]
+
+                    print(f"{subcorp}: {len(indices)} phrases")
+
+                print("Total phrases:", len(sentence_map))
+                print("sous-corpus:", set(sentence_groups.values()))
+                first_pass = False
 
             # Calculs de variance : valeur globale + valeur par sous-corpus
             for subcorpus in (*SUB_CORPUSES, "global"):
@@ -271,10 +330,12 @@ def analyze_model(
                         centered=centered,
                     )
 
-                    for metric, value in (
+                    metric_values: tuple[tuple[Metric, float], ...] = (
                         ("effective_rank", effective_rank),
                         ("effective_rank_normalized", normalized_rank),
-                    ):
+                    )
+
+                    for metric, value in metric_values:
                         results.append(
                             {
                                 "model": model_name,
