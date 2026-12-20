@@ -4,14 +4,17 @@ from pathlib import Path
 import torch
 import yaml
 
+from src.analysis import analyze_model, save_results
 from src.extract_embeddings import extract_embeddings
 from src.load_models import get_model_info, load_model
+
+ROOT_PATH = Path(__file__).resolve().parent
 
 
 def load_config(path: str = "config.yaml") -> dict:
     """Lit le config.yaml et le charge en mémoire"""
     # Trouve la root du projet
-    config_path = Path(__file__).resolve().parent / path
+    config_path = ROOT_PATH / path
 
     with config_path.open(encoding="utf-8") as file:
         return yaml.safe_load(file)
@@ -20,7 +23,7 @@ def load_config(path: str = "config.yaml") -> dict:
 def load_sentences(path: str = "data/wikipedia-sentences.txt") -> list[str]:
     """Charge les phrases du corpus en mémoire, une phrase par ligne"""
     # Trouve la root du projet
-    file_path = Path(__file__).resolve().parent / path
+    file_path = ROOT_PATH / path
 
     # Ouvre tout SANS les newlines
     with file_path.open(encoding="utf-8") as file:
@@ -31,10 +34,12 @@ def main():
     config = load_config()
     sentences = load_sentences()
 
+    # ==== PARTIE NUMERO UNO : L'EXTRACTION ====
+
     for name, model_id in config["models"].items():
         # Pour savoir ce qu'on lance comme modèle
         print(f"\n{'=' * 50}")
-        print(f"Exécution : {name} ({model_id})")
+        print(f"Extraction : {name} ({model_id})")
 
         tokenizer, model = load_model(
             model_id=model_id,
@@ -79,6 +84,46 @@ def main():
         # Purge la VRAM aussi
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+
+    # ==== PARTIE NUMERO DOS : LA MAGIE NOIRE ====
+
+    print("\n" + "=" * 60)
+    print("PHASE 2 : ANALYSES DES PLONGEMENTS")
+    print("=" * 60)
+
+    all_results = []
+
+    for name, model_id in config["models"].items():
+        print(f"\n{'=' * 50}")
+        print(f"Analyse : {name} ({model_id})")
+
+        try:
+            results = analyze_model(
+                model_name=name,
+                shard_dir=ROOT_PATH / "results" / "embeddings" / name,
+                corpus_path=ROOT_PATH / "data" / "wikipedia-sentences.txt",
+            )
+
+            all_results.extend(results)
+
+            print(f"Analyse terminée : {len(results)} résultats")
+
+        # Si ce truc raise, je pleure...
+        except Exception:
+            print(f"ÉCHEC DE L'ANALYSE : {name}")
+            raise
+
+        finally:
+            gc.collect()
+
+    # Sauvegarde uniquement si les quatre analyses ont réussi.
+    save_results(
+        all_results,
+        ROOT_PATH / "results" / "analysis" / "analysis.csv",
+    )
+
+    print("\nToutes les analyses sont terminées.")
+    print(f"Résultats sauvegardés dans {ROOT_PATH}/results/analysis/analysis.csv")
 
 
 if __name__ == "__main__":

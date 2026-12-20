@@ -207,8 +207,6 @@ def analyze_model(
         for layer, sentence_map in sorted(data[representation].items()):
             sorted_sen_map = sorted(sentence_map)
 
-            sentence_embeddings = [sentence_map[index] for index in sorted_sen_map]
-
             # Calculs de variance : valeur globale + valeur par sous-corpus
             for subcorpus in (*SUB_CORPUSES, "global"):
                 selected = [
