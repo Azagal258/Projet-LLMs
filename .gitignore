@@ -11,3 +11,4 @@ wheels/
 
 # Tensor files
 embeddings/
+analysis/
