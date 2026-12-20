@@ -18,6 +18,31 @@ def similarite_cosinus(plongements):
     return similarites[i, j]
 
 
+# T: Je laisse la similarité cosinus intra-phrase, des fois qu'on s'en serve...
+def similarite_cosinus_inter_phrases(
+    plongements_phrases_1, plongements_phrases_2
+) -> float:
+
+    array_A = np.asarray(plongements_phrases_1, dtype=float)
+    array_B = np.asarray(plongements_phrases_2, dtype=float)
+
+    # TODO : if not 2D matrices
+    # TODO : if not same lenghts
+
+    normes_A = np.linalg.norm(array_A, axis=1, keepdims=True)
+    normes_B = np.linalg.norm(array_B, axis=1, keepdims=True)
+
+    if np.any(normes_A == 0) or np.any(normes_B == 0):
+        raise ValueError("Un plongement nul n'a pas de similarité cosinus.")
+
+    A_unitaire = array_A / normes_A
+    B_unitaire = array_B / normes_B
+
+    similarites = A_unitaire @ B_unitaire.T
+
+    return float(similarites.mean())
+
+
 def distribution_normalisee(valeurs_singulieres):
     """p_i = sigma_i / somme(sigma)."""
     sigma = np.asarray(valeurs_singulieres, dtype=float)
