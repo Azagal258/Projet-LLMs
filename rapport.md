@@ -87,6 +87,17 @@ Est ensuite choisi aléatoirement, parmi ces réservoirs, 333 phrases pour le co
 
 [^ref4]: [Wikipedia Dumps - frwiki](https://dumps.wikimedia.org/frwiki/20261201/)
 
+## Métriques prises en compte
+
+L'utilisation d'un corpus à 3 sous-corpus à été décidé pour pouvoir prendre en compte l'impact de la longueur des phrases dans la direction des plongements.  
+De plus, il a été décidé de faire les mesures sur les tokens (plus tard référencés comme "sous-tokens/sub-tokens"), mais aussi d'agréger des tokens en unités sémantiques (qu'on assimilera à des "mots/words"), pour palier à d'éventuelle différences de tokenization. 
+
+Lors de l'expérience avons pris en compte : 
+- La variance, qui mesure la dipersion des plongements des sous-tokens (token bruts) et des mots (agrégats) au sein d'une phrase. Une faible valeur marquerait un rapprochement des plongements dans l'espace
+- Le rang effectif, pour obtenir une estimation générale de la véritable utilisation des dimension dans l'espace attendu. De fait, des vecteurs peuvent se concentrer sur des "tranches", rendant des dimensions inutiles. Le rang effectif sera également normalisé pour palier des différences de dimensions entre les modèles.
+- La similarité cosinus, pour mesurer l'alignement direction des plongements entre eux. Une valeur élevée montre un fort alignement.
+
+
 ## Rapport d'expérience
 Tout d'abord, notre expérience a obtenu des résultats globalement similaires à ceux qui ont découlé de l'article que nous avons étudié. En effet, nous avons constaté que le modèle CamemBERT avait un point de départ principalement isotrope dans ses plongements pour tirer vers une dimension anisotrope à travers ses couches. Cette tendance peut s'observer aussi bien dans le modèle large que dans le modèle de base étant donné que les deux ont un rang normalisé qui diminue au fur et à mesure. Un autre argument allant dans ce sens est le fait que la variance chez CamemBERT diminue en même temps que le rang normalisé. Notre dernier outil d'analyse, la similarité cosinus, augmente à travers les couches de CamemBERT, nous conformant bien dans cette idée. Etant donné que nous n'avons pas remarqué de différence fondamentale entre les modèles base et large de CamemBERT, nous avons décidé de les analyser ensemble. 
 Nous avons observé une tendance à l'opposé de celle de CamemBERT chez FlauBERT. En effet, FlauBERT semble partir d'une position et la rendre davantage isotrope. Cela peut se voir dans la variance observée dans les couches du modèle qui augmente au fur et à mesure. Ici, contrairement à CamemBERT, nous avons observé des différences entre le modèle base et le modèle large de FlauBERT. Nous avons remarqué que l'augmentation de la variance ne s'effectuait pas au même rythme dans les deux versions de ce modèle. Le modèle de base voit sa variance exploser sur la dernière couche, alors que la version large voit sa variance augmenter de manière linéaire. 
