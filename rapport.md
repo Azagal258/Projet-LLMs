@@ -4,16 +4,52 @@
 
 ### 1. Quel est le modèle ? Son type (encodeur, décodeur, encodeur-décodeur), sa taille, sa langue, ses données d’entraînement.
 
-Dans cet article, les modèles qui sont comparés sont FlauBERT et CamemBERT. Ce sont deux modèles français appartenant à la famille BERT, ils sont donc des modèles encodeurs. FlauBERT et CamemBERT possèdent tous deux, 12 couches ainsi que 12 têtes d'attention. Ils possèdent les mêmes dimensions en termes de plongements (768). Cependant, leur taille, données d'entraînement et vocabulaire sont différents. En effet, FlauBERT possède 140M paramètrestandis que CamemBERT en possède 110M. FlauBERT compte environ 69 000 tokens dans son vocabulaire et CamemBERT en possède 32 000. Quant aux données d'entraînement, FlauBERT a été entrainé sur 71 Go contenant des données plus contrôlées que celles de CamemBERT qui a été entrainé sur 138 Go. Les deux modèles sont étudiés sous deux états, le modèle pré-entrainé puis le modèle fine-tuné pour classifier la polarité des textes. 
+Dans cet article, les modèles qui sont comparés sont FlauBERT et CamemBERT.  
+Ce sont deux modèles français appartenant à la famille BERT, ils sont donc des modèles encodeurs.  
+
+FlauBERT et CamemBERT, dans leur forme basique, possèdent tous deux, 12 couches ainsi que 12 têtes d'attention. Ils possèdent les mêmes dimensions en termes de plongements, à savoir 768. Cependant, leur taille, données d'entraînement et vocabulaire sont différents. En effet, FlauBERT possède 140 millions de paramètres, tandis que CamemBERT en possède 110 millions.  
+FlauBERT compte environ 69 000 tokens dans son vocabulaire et CamemBERT en possède 32 000.  
+
+Concernant aux données d'entraînement, FlauBERT a été entrainé sur 71 Go provenant de 24 corpus differents, tel que WMT19, OPUS, les jeux de données de Wikimedia et du Common Crawl[^ref1]. Ces derniers ont ensuite été nettoyé donnant ainsi une meilleure qualité des données d'entraiment.  
+CamemBERT a quant à lui été entrainé sur 138 Go du corpus OSCAR[^ref2] issues exclusivement d'un crawl de site internet[^ref3].  
+Les deux modèles sont étudiés sous deux états, le modèle pré-entrainé puis le modèle fine-tuné pour classifier la polarité des textes.
+
+[^ref1]: [FlauBERT: Unsupervised Language Model Pre-training for French](https://aclanthology.org/2020.lrec-1.302.pdf) Section 3.1, consulté le 20/12/2026.
+[^ref2]: [CamemBERT: a Tasty French Language Model - Hugging Face](https://huggingface.co/almanach/camembert-base#pre-trained-models) consulté le 7/12/2026.
+[^ref3]: [OSCAR](https://oscar-project.org/), consulté le 20/12/2026.
 
 ### 2. Que prédit le cours ? Avant de lire les résultats, dites à quoi vous vous attendez, en vous appuyant sur une séance du cours.
 
-Le cours ne prédit pas spécifiquement de différence qu'il pourrait y avoir entre les deux modèles. Les différences que nous pourrions voir pourraient être liées au nombre de paramètres. FlauBERT possédant plus de paramètres que CamemBERT, il pourrait être plus performant. Seulement, FlauBERT a été entrainé sur moins de données que CamemBERT, cela pourrait amené à CamemBERT surpassant FlauBERT. Un contre-argument à cette proposition serait que FlauBERT ayant été entrainé sur des données contrôlées pourrait mieux performer que CamemBERT. Ainsi, le cours ne dit rien spécifiquement sur ce point mais nous pourrions le résumer à des résultats qui feront s'affronter la quantité de données de CamemBERT à la qualité de données de FlauBERT.
+Les modèles étant de structures similaire et suivant un pré-entrainement similaire, le cours ne prédit pas spécifiquement de différence entre les deux modèles.  
+
+Les différences que nous pourrions observer pourraient être liées à la qualité du texte d'entrainement, au nombre de paramètres ou à la différence de vocabulaire.
+FlauBERT possédant plus de paramètres que CamemBERT et ayant été entrainé sur des données de meilleure qualité, on peut supposer qu'il serait plus performant.  
+Néanmoins, FlauBERT a été entrainé sur moins de données que CamemBERT, cela pourrait amené à CamemBERT surpassant FlauBERT.  
+
+Ainsi, le cours ne dit rien spécifiquement sur ce point mais nous pourrions le résumer à des résultats qui feront s'affronter la quantité de données de CamemBERT à la qualité de données de FlauBERT.
 
 ### 3. Quel est le protocole d’évaluation ? Y a-t-il une référence humaine ou une baseline ?
 
-Il n'y a pas réellement de référence humaine ou de baseline. En effet, il s'agit surtout d'une étude comparative entre les modèles FlauBERT et CamemBERT de base et fine-tunés. L'étude cherche également à savoir si des modèles entrainés en français ont la même tendance que des modèles anglais à l'anisotropie. Pour ce qui est du protocole, les chercheurs utilisent plusieurs outils de comparaison. Tout d'abord, ils utilisent des matrices de covariance des plongements. Ils calculent également les similarités cosinus à l'intérieur des phrases pour vérifier la distribution des vecteurs dans l'espace. Le dernier outil utilisé est le rang effectif des plongements. Ce dernier, permet de rendre compte des dimensions qui sont réellement utilisées par le modèle. Les chercheurs utilisent ensuite ces différents résultats pour étudier les comportements des modèles à travers les différentes couches.
+Il n'y a pas fait mention de référence humaine ou de baseline.  
+Il s'agit surtout d'une étude comparative entre les modèles FlauBERT et CamemBERT de base et fine-tunés.  
+
+L'étude cherche également à savoir si des modèles entrainés en français ont la même tendance que des modèles anglais à produire un espace de plongement anisotropique.  
+
+Pour ce qui est du protocole, les chercheurs utilisent plusieurs outils de comparaison. Tout d'abord, ils utilisent des matrices de covariance des plongements.  
+Ils calculent également les similarités cosinus à l'intérieur des phrases pour vérifier la distribution des vecteurs dans l'espace.  
+Le dernier outil utilisé est le rang effectif des plongements. Ce dernier, permet de rendre compte des dimensions qui sont réellement utilisées par le modèle.  
+
+Les chercheurs utilisent ensuite ces différents résultats pour étudier les comportements des modèles à travers les différentes couches.
 
 ### 4. À quoi se rattache ce protocole ? Dites de quelle famille de méthodes d’analyse il relève et en quoi il diffère des méthodes présentées pendant le cours (le cas échéant).
 
-Le protocole correspond principalement à la famille des sondes. En effet, les chercheurs observent ce qu'il y a dans les vecteurs du modèle dans les différentes couches sans modifier le modèle (à part bien sûr, le fine-tuning) et sans se limiter simplement aux sorties du modèle. En effet, les chercheurs vont récupérer le plongement dans les couches 5, 7, 9, 11 et 12. De plus, ils entrainent un classifieur pour prédire la polarité, ce qui correspond à la famille B du cours. Seulement, tout le protocole de l'article ne peut pas se résumer aux méthodes vues en cours. En effet, l'article effectue une analyse géométrique qui ne rentre pas dans le périmètre du cours. Les mesures principales de l'article (variance, similarité cosinus et rang effectif) ne sont pas des sondes, elles servent à décrire la forme de l'espace de plongement. Ainsi, ce protocole sort du cadre du cours mais correspond tout de même plus ou moins à la partie "Sonder les représentations".
+Le protocole correspond principalement à la famille des sondes.  
+
+Les chercheurs observent ce qu'il y a dans les vecteurs du modèle dans les différentes couches sans modifier le modèle (à l'exception du fine-tuning) et sans se limiter simplement aux sorties du modèle.  
+En effet, les chercheurs vont récupérer le plongement dans les couches 5, 7, 9, 11 et 12. De plus, ils entrainent un classifieur pour prédire la polarité, ce qui correspond à la famille B du cours.  
+
+Cependant, tout le protocole de l'article ne se limite pas aux seules méthodes vues en cours.  
+Ici, l'article effectue une analyse géométrique qui ne rentre pas dans le périmètre du cours.  
+Les mesures principales de l'article (variance, similarité cosinus et rang effectif) ne sont pas des sondes, elles servent à décrire la forme de l'espace des plongements.  
+
+Ainsi, ce protocole sort du cadre du cours mais correspond tout de même plus ou moins à la partie "Sonder les représentations".
