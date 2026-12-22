@@ -99,7 +99,27 @@ Lors de l'expérience avons pris en compte :
 
 
 ## Rapport d'expérience
-Tout d'abord, notre expérience a obtenu des résultats globalement similaires à ceux qui ont découlé de l'article que nous avons étudié. En effet, nous avons constaté que le modèle CamemBERT avait un point de départ principalement isotrope dans ses plongements pour tirer vers une dimension anisotrope à travers ses couches. Cette tendance peut s'observer aussi bien dans le modèle large que dans le modèle de base étant donné que les deux ont un rang normalisé qui diminue au fur et à mesure. Un autre argument allant dans ce sens est le fait que la variance chez CamemBERT diminue en même temps que le rang normalisé. Notre dernier outil d'analyse, la similarité cosinus, augmente à travers les couches de CamemBERT, nous conformant bien dans cette idée. Etant donné que nous n'avons pas remarqué de différence fondamentale entre les modèles base et large de CamemBERT, nous avons décidé de les analyser ensemble. 
-Nous avons observé une tendance à l'opposé de celle de CamemBERT chez FlauBERT. En effet, FlauBERT semble partir d'une position et la rendre davantage isotrope. Cela peut se voir dans la variance observée dans les couches du modèle qui augmente au fur et à mesure. Ici, contrairement à CamemBERT, nous avons observé des différences entre le modèle base et le modèle large de FlauBERT. Nous avons remarqué que l'augmentation de la variance ne s'effectuait pas au même rythme dans les deux versions de ce modèle. Le modèle de base voit sa variance exploser sur la dernière couche, alors que la version large voit sa variance augmenter de manière linéaire. 
-Un autre point qu'il est important de noter est la corrélation entre isotropie et longueur de phrase. Nous avons observé que plus la phrase est longe, plus elle devient isotrope. 
-Une limite que nous pourrions évoquer, est le résultat obtenu avec FlauBERT large sur les sous-tokens. Avec les sous-tokens, le modèle semble ne pas se comporter de la même manière qu'avec les mots. Ce phénomène nous semble étrange étant donné que la logique voudrait qu'il se comporte de la manière avec les deux. Nous nous demandons donc s'il n'y a pas eu une erreur de notre part au niveau des calculs effectués sur ses plongements avec les sous-tokens. 
+
+Les observations lors de l'expérience ont mis en évidence une différence majeure entre les deux modèles FlauBERT et CamemBERT. Là où CamemBERT_base part d'un espace plus isotropique pour finir sur un espace plus anisotropique lors des dernières couches, FlauBERT_base reste dans un espace anisotropique et éclate sa representation uniquement lors de la dernière couche. Cette observations est particulièrement remarquable dans les graphiques de variance ci-dessous.
+
+<table>
+    <tr>
+        <td align="center" width="50%">
+            <img src="./plots/variance_by_model_word.png" width="100%" alt="GraphWord">
+            <br>
+            <strong>Graphique pour les mots</strong>
+            <br>
+        </td>
+        <td align="center" width="50%">
+            <img src="./plots/variance_by_model_subtoken.png" width="100%" alt="GraphSubtoken">
+            <br>
+            <strong>Graphique pour les sous-tokens</strong>
+            <br>
+        </td>
+    </tr>
+</table>
+
+Les mesures de similarité cosinus et de rang effectif corroborent également ces affirmations. À noter que les observations réalisées concordent avec les résultats obtenu par l'article de référence.  
+
+
+
