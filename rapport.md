@@ -121,5 +121,37 @@ Les observations lors de l'expérience ont mis en évidence une différence maje
 
 Les mesures de similarité cosinus et de rang effectif corroborent également ces affirmations. À noter que les observations réalisées concordent avec les résultats obtenu par l'article de référence.  
 
+La comparaison entre CamemBERT_base et CamemBERT_large montre que les deux modèles, bien que différents sur de nombreux abords et notament sur la question de la profondeur, ne présentent pas de différences significatives dans leur façon d'opérer.  
+Les mesures de similarité cosinus et de rang effectif normalisé sont largement équivalente, avec seulentment la variance étant plus élevée d'un facteur entre 3 et 5 entre le modèles large (0.05 - 0.15) et le modèles base (0.01 - 0.05).
+
+
+À l'inverse, les modèles de FlauBERT fonctionnent dans une logique inverse et ont, surprenament des progressions divergentes, biens que similaires dans leurs finalités.
+Comme dit précédement FlauBERT_base et FlauBERT_large partent d'un espace de plongements fortement anisotropique avant de l'isotropiser.  
+
+Cependant la comparaison s'arrête ici.  
+FlauBERT_large à en effet une progressions vers l'isotropie qui est plus progressives, en se répartissant à travers les couches successives, là où FlauBERT_base isotropise explosivement lors de la dernière couche uniquement.
+
+
+## Limites
+
+- Des tendances peuvent être observés cependant, l'abcences d'intervalle de confiance ne permet pas d'affirmer avec certitude de la significativité des résultats.
+- Les statisques et mesures réalisé sur FlauBERT_large en ne sur les sous-tokens montrent une anomalie qui n'est pas retrouvé sur les études en mots. C'est mesures innatendues peuvent être expliqué par plusieurs facteurs potentiels, tel qu'une erreur de calculs, des valeurs extrèmes ou une tokenisation excessive, que la segmentation en mots viendrais gommer. Voir les graphiques, ci-dessous pour référence.
+
+<table>
+    <tr>
+        <td align="center" width="50%">
+            <img src="./plots/effective_rank_word_uncentered.png" width="100%" alt="GraphWord">
+            <br>
+            <strong>Graphique pour les mots</strong>
+            <br>
+        </td>
+        <td align="center" width="50%">
+            <img src="./plots/effective_rank_subtoken_uncentered.png" width="100%" alt="GraphSubtoken">
+            <br>
+            <strong>Graphique pour les sous-tokens</strong>
+            <br>
+        </td>
+    </tr>
+</table>
 
 
