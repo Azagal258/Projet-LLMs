@@ -372,7 +372,7 @@ def plot_cosine(results: list[dict]) -> None:
                     f"cosine_{representation}_{centering_label}.png"
                 ),
                 sharey=True,
-                ylim=(-1, 1)
+                ylim=(-0.1, 0.1) if centered else (-1, 1)
             )
 
 
