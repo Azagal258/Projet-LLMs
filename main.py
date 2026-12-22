@@ -9,6 +9,7 @@ import yaml
 from src.analysis import analyze_model, save_results
 from src.extract_embeddings import extract_embeddings
 from src.load_models import get_model_info, load_model
+from src.visualize import main as generate_graphs
 
 ROOT_PATH = Path(__file__).resolve().parent
 CORPUS_PATH = ROOT_PATH / "data" / "corpus.txt"
@@ -185,8 +186,11 @@ def main():
         print(f"Résultats sauvegardés dans {analysis_dir / 'analysis.csv'}")
 
     if run_visualization:
-        print("On a pas encore implémenté ça, mais ça arrive")
-        # Coucou Benoit ^-^)/
+        print("\n" + "=" * 60)
+        print("PHASE 3 : CRÉATION DES GRAPHIQUES")
+        print("=" * 60)
+
+        generate_graphs()
 
 
 if __name__ == "__main__":
