@@ -1,8 +1,9 @@
 import csv
+import os
 from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
-from typing import Any, Literal, TypedDict, cast
+from typing import Literal, TypedDict, cast
 
 import numpy as np  # idem
 import torch
@@ -400,7 +401,7 @@ def analyze_model(
 
 
 def save_results(
-    results: list[dict[str, Any]],
+    results: list[ResultUnit],
     output_path: Path,
 ) -> None:
     """Sauvegarde les résultats sous forme de CSV."""
@@ -411,8 +412,18 @@ def save_results(
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     fieldnames = list(results[0])
+    temporary_path = output_path.with_suffix(".tmp")
 
-    with output_path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(results)
+    try:
+        with temporary_path.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(results)
+            file.flush()
+            os.fsync(file.fileno())
+
+        temporary_path.replace(output_path)
+
+    finally:
+        if temporary_path.exists():
+            temporary_path.unlink()
