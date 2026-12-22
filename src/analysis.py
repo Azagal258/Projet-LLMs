@@ -7,6 +7,7 @@ from typing import Any, Literal, TypedDict, cast
 import numpy as np  # idem
 import torch
 from torch._prims_common import Tensor
+from tqdm import tqdm
 
 from src.metrics import *  # temporaire
 
@@ -166,15 +167,23 @@ def create_embedding_matrix(sentence_embeddings: list[Tensor]) -> np.ndarray:
     return np.concatenate(sentence_embeddings, axis=0)
 
 
-def calculate_variance(sentence_embeddings: list[Tensor]) -> float:
-    """Calcule"""
+def calculate_variance(
+    sentence_embeddings: list[Tensor],
+    progress_desc: str = "Variance",
+) -> float:
+    """Calcule la variance intra-phrase moyenne."""
 
     if not sentence_embeddings:
         raise ValueError("Aucune phrase à analyser")
 
     variances = []
 
-    for embedding in sentence_embeddings:
+    for embedding in tqdm(
+        sentence_embeddings,
+        desc=progress_desc,
+        unit="phrase",
+        leave=False,
+    ):
         if embedding.shape[0] < 2:
             raise ValueError("Une phrase contient moins de deux vecteurs-token")
 
@@ -241,7 +250,15 @@ def cosine_analysis(
     groups: dict[Population, list[float]] = defaultdict(list)
 
     # "For all possibles pairs in this godforsaken thing"
-    for index_a, index_b in combinations(indices, 2):
+    pairs = combinations(indices, 2)
+
+    for index_a, index_b in tqdm(
+        pairs,
+        total=len(indices) * (len(indices) - 1) // 2,
+        desc="Paires de phrases",
+        unit="paire",
+        leave=False,
+    ):
         groupement_a = subcorpus_groups[index_a]
         groupement_b = subcorpus_groups[index_b]
 
@@ -277,7 +294,14 @@ def analyze_model(
     first_pass = True
 
     for representation in REPRESENTATIONS:
-        for layer, sentence_map in sorted(data[representation].items()):
+        layers = sorted(data[representation].items())
+
+        # Fait une barre de progression pour les couches
+        progress = tqdm(layers, desc=f"{model_name} | {representation}", unit="couche")
+
+        for layer, sentence_map in progress:
+            progress.set_postfix(layer=layer)
+
             sorted_sen_map = sorted(sentence_map)
 
             if first_pass:
@@ -312,7 +336,10 @@ def analyze_model(
                         "metric": "variance",
                         "population": subcorpus,
                         "centered": False,
-                        "value": calculate_variance(selected),
+                        "value": calculate_variance(
+                            selected,
+                            progress_desc=f"Variance | {subcorpus}",
+                        ),
                     }
                 )
 
