@@ -53,3 +53,37 @@ Ici, l'article effectue une analyse géométrique qui ne rentre pas dans le pér
 Les mesures principales de l'article (variance, similarité cosinus et rang effectif) ne sont pas des sondes, elles servent à décrire la forme de l'espace des plongements.  
 
 Ainsi, ce protocole sort du cadre du cours mais correspond tout de même plus ou moins à la partie "Sonder les représentations".
+
+# Compte-rendu de l'expérience
+
+## Objectif
+Nous avons décidé de faire une expérience sur les différences des espaces de plongements entre les modèles base et large des modèles CamemBERT et FlauBERT, et plus spécifiquement sur l'effet de ses différences sur l'anisotropie de leurs espaces de plongements.  
+En effet, le fait qu'il y ait plus de couches pourrait peut-être avoir une influence du la concentration des plongements dans une région particulière de l'espace. 
+
+## Modèles utilisés
+Nous avons utilisé les modèles :
+- almanach/camembert-base
+- almanach/camembert-large
+- flaubert/flaubert_base_cased
+- flaubert/flaubert_large_cased
+
+Tous sont issus de la plateforme Hugging Face.
+
+## Construction du corpus d'étude
+Le corpus utilisé est une suite de 1000 phrases tirées au hasard depuis l'ensemble de Wikipedia[^ref4]. Le corpus est divisé en 3 sous-corpus en fonction du nombre de mots dans les phrases.  
+Ainsi le corpus se segmente de la façon suivante :
+| Nom du sous-corpus | Nombre de mots | Nombre de phrases |
+| --- | --- | --- |
+| short | 5 à 10 | 333 |
+| medium | 11 à 20 | 333 |
+| long | 21 à 40 | 334 |  
+
+La sélection des phrases se fait à travers un choix aléatoire d'environ 1% des articles dans un bloc de 100 article.  
+Les articles sélectionnés sont ensuite nettoyé de leur wikitext, puis sont sélectionnée des phrases biens formées (càd. commençant par une majuscule et se finissant par un point, un point d'interrogation ou point d'exclamation) pour les ajouter aux réservoirs de selection correspondant.  
+Ce processus est répété jusqu'à ce que l'intégralité des articles aient été traités.
+Est ensuite choisi aléatoirement, parmi ces réservoirs, 333 phrases pour le corpus principal + 300 phrases supplémentaire, afin de pouvoir faire des remplacement de phrases si nécessaire.
+<sub>(Toute mention d'aléatoire est réalisé sur base d'une seed, afin de pouvoir reproduire les résultats de sélection, sans pour autant inclure de biais de sélection)</sub>
+
+
+[^ref4]: [Wikipedia Dumps - frwiki](https://dumps.wikimedia.org/frwiki/20261201/)
+
