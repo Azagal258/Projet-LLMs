@@ -122,26 +122,26 @@ Les observations lors de l'expérience ont mis en évidence une différence maje
 Les mesures de similarité cosinus et de rang effectif corroborent également ces affirmations. À noter que les observations réalisées concordent avec les résultats obtenu par l'article de référence.  
 
 La comparaison entre CamemBERT_base et CamemBERT_large montre que les deux modèles, bien que différents sur de nombreux abords et notament sur la question de la profondeur, ne présentent pas de différences significatives dans leur façon d'opérer.  
-Les mesures de similarité cosinus et de rang effectif normalisé sont largement équivalente, avec seulentment la variance étant plus élevée d'un facteur entre 3 et 5 entre le modèles large (0.05 - 0.15) et le modèles base (0.01 - 0.05).
-
+Les mesures de similarité cosinus et de rang effectif normalisé sont largement équivalente, avec seulement la variance étant plus élevée d'un facteur entre 3 et 5 entre le modèles large (0.05 - 0.15) et le modèles base (0.01 - 0.05).  
 
 À l'inverse, les modèles de FlauBERT fonctionnent dans une logique inverse et ont, surprenament des progressions divergentes, biens que similaires dans leurs finalités.
 Comme dit précédement FlauBERT_base et FlauBERT_large partent d'un espace de plongements fortement anisotropique avant de l'isotropiser.  
 
 Cependant la comparaison s'arrête ici.  
-FlauBERT_large à en effet une progressions vers l'isotropie qui est plus progressives, en se répartissant à travers les couches successives, là où FlauBERT_base isotropise explosivement lors de la dernière couche uniquement.
-En effet :
-    - Pour FlauBERT_large : Les progressions de variances sont linéaire dans leur aspect général. Le rang effectif augmente légèrement dans les première couches avant de ce stabiliser. Les similarité cosinus ont une décroisance monotone de la couche 1 à la couche 25 (donc, à travers toutes les couches de transformers).
-    - Pour FlauBERT_base : La progression de la variance est explosive sur la dernière couche uniquement. Le rang effectif normalisé diminue à partir des couches centrales, avant un léger rebond sur la dernière couche. Les similarité cosinus augmente anvant de se mettre à fortement osciller sur les dernières couches et de finir sur une valeur base, donc proche de l'othogonalité.
+FlauBERT_large à en effet une progressions vers l'isotropie qui est plus progressives, en se répartissant à travers les couches successives, là où FlauBERT_base isotropise explosivement lors de la dernière couche uniquement.  
+En effet :  
+- Pour FlauBERT_large : Les progressions de variances sont linéaire dans leur aspect général. Le rang effectif augmente légèrement dans les premières couches avant de ce stabiliser. Les similarités cosinus ont une décroisance monotone de la couche 1 à la couche 25 (donc à travers toutes les couches de transformers).  
+- Pour FlauBERT_base : La progression de la variance est explosive sur la dernière couche uniquement. Le rang effectif normalisé diminue à partir des couches centrales, avant un léger rebond sur la dernière couche. Les similarité cosinus augmente avant de se mettre à fortement osciller sur les dernières couches et de finir sur une valeur basse, donc proche de l'orthogonalité.  
 
 ### Point sur la longueur des phrases.
 
-Nous avons remarqué lors de nos mesure qu'ils y a une corrélation forte en entre isotropie et longueur de phrase, et ce quelle que soit le modèles. Ceci pourrait s'expliquer par le fait que plus la phrase s'allonge plus la contexte peut se transmettre et permettent de pointer une phrase dans une direction qui lui est plus spécifique d'une phrase courte.  
-De la même façon qu'il y a plusieurs manière de faire comprendre "J'ai très faim maintenant." mais moins de façon d'exprimer "Aujourd'hui, j'ai fini mon travail avec une bonne bière dans un bar que m'ont recomandé les collègues".
+Nous avons remarqué lors de nos mesure qu'ils y a une corrélation forte en entre isotropie et longueur de phrase, et ce, quels que soient les modèles.  
+Ceci pourrait s'expliquer par le fait que plus la phrase s'allonge plus la contexte peut se transmettre et permettent de pointer une phrase dans une direction qui lui est plus spécifique d'une phrase courte.  
+De la même façon qu'il y a plusieurs manières de faire comprendre "J'ai très faim maintenant." mais moins de façons d'exprimer "Aujourd'hui, j'ai fini mon travail avec une bonne bière dans un bar que m'ont recommandé les collègues".
 
 ## Limites de l'expérience
 
-- Des tendances peuvent être observés cependant, l'abcences d'intervalle de confiance ne permet pas d'affirmer avec certitude de la significativité des résultats.
+- Des tendances peuvent être observés cependant, l'abcences d'intervalle de confiance ne permet pas d'affirmer avec certitude de la significativité des résultats.  
 - Les statisques et mesures réalisé sur FlauBERT_large en ne sur les sous-tokens montrent une anomalie qui n'est pas retrouvé sur les études en mots. C'est mesures innatendues peuvent être expliqué par plusieurs facteurs potentiels, tel qu'une erreur de calculs, des valeurs extrèmes ou une tokenisation excessive, que la segmentation en mots viendrais gommer. Voir les graphiques, ci-dessous pour référence.
 
 <table>
